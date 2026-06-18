@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار السلامة والصحة المهنية</title>
+<style>
+  /* Apple SF Pro system font stack */
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green:  #1a7a4a;
+    --green2: #25a063;
+    --lime:   #d4f0e0;
+    --amber:  #e8a020;
+    --amber2: #fdf3dc;
+    --dark:   #12261e;
+    --mid:    #2e5c42;
+    --text:   #1c3328;
+    --muted:  #5a7a6a;
+    --bg:     #f4faf7;
+    --card:   #ffffff;
+    --border: #c8e8d8;
+    --red:    #c0392b;
+    --red2:   #fdecea;
+  }
+
+  body {
+    font-family: -apple-system, 'SF Pro Display', 'SF Pro Text', BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* ── FLOATING BACKGROUND ICONS ── */
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .float-icon {
+    position: absolute;
+    opacity: 0;
+    animation: floatUp linear infinite;
+    user-select: none;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0)   rotate(0deg)   scale(1);   opacity: 0;  }
+    8%   { opacity: .13; }
+    90%  { opacity: .10; }
+    100% { transform: translateY(-110vh) rotate(360deg) scale(1.1); opacity: 0; }
+  }
+  header, main, footer, #score-bar { position: relative; z-index: 1; }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, var(--dark) 0%, var(--mid) 100%);
+    color: #fff;
+    padding: 48px 24px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 30px,
+      rgba(255,255,255,.03) 30px,
+      rgba(255,255,255,.03) 60px
+    );
+  }
+  .header-badge {
+    display: inline-block;
+    background: var(--green2);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  header h1 {
+    font-size: clamp(22px, 4vw, 36px);
+    font-weight: 900;
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+  header p {
+    font-size: 15px;
+    opacity: .75;
+    margin-bottom: 28px;
+  }
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .stat-pill span { color: #7effc8; }
+
+  /* ── SCORE BAR ── */
+  #score-bar {
+    display: none;
+    background: var(--dark);
+    color: #fff;
+    text-align: center;
+    padding: 14px 24px;
+    font-size: 16px;
+    font-weight: 700;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  #score-bar.visible { display: block; }
+  #score-bar .score-num { color: #7effc8; font-size: 22px; }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 36px 16px 60px;
+  }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 40px 0 20px;
+  }
+  .section-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .icon-tf  { background: var(--lime); }
+  .icon-mcq { background: var(--amber2); }
+  .section-header h2 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--dark);
+  }
+  .section-header p { font-size: 13px; color: var(--muted); }
+  .q-count {
+    margin-right: auto;
+    background: var(--border);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--mid);
+  }
+
+  /* ── QUESTION CARD ── */
+  .q-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 24px 18px;
+    margin-bottom: 14px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .q-card:hover { box-shadow: 0 4px 18px rgba(26,122,74,.1); }
+  .q-card.answered { border-color: var(--green2); }
+  .q-card.correct  { border-color: var(--green2); background: #f0faf5; }
+  .q-card.wrong    { border-color: var(--red);    background: var(--red2); }
+
+  .q-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .q-num {
+    background: var(--green);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    min-width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .q-text {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.6;
+    flex: 1;
+  }
+
+  /* ── TRUE/FALSE ── */
+  .tf-row {
+    display: flex;
+    gap: 10px;
+  }
+  /* ── TRUE/FALSE BASE ── */
+  .tf-btn {
+    flex: 1;
+    padding: 14px 0;
+    border-radius: 14px;
+    border: 2.5px solid var(--border);
+    background: transparent;
+    font-family: -apple-system, 'SF Pro Display', 'SF Pro Text', BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: .3px;
+  }
+
+  /* صح — green tint on hover */
+  .tf-btn-true:hover  { border-color: #1a7a4a; background: #e8f8f0; color: #1a7a4a; }
+  /* خطأ — red tint on hover */
+  .tf-btn-false:hover { border-color: #c0392b; background: #fdecea; color: #c0392b; }
+
+  /* selected states before submit */
+  .tf-btn-true.selected  {
+    background: linear-gradient(135deg, #1a7a4a, #25a063);
+    border-color: #1a7a4a;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(26,122,74,.35);
+  }
+  .tf-btn-false.selected {
+    background: linear-gradient(135deg, #c0392b, #e74c3c);
+    border-color: #c0392b;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(192,57,43,.35);
+  }
+
+  /* after submit — correct answer picked */
+  .tf-btn.selected-correct {
+    background: linear-gradient(135deg, #1a7a4a, #25a063);
+    border-color: #1a7a4a;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(26,122,74,.35);
+  }
+  /* after submit — wrong answer picked */
+  .tf-btn.selected-wrong {
+    background: linear-gradient(135deg, #c0392b, #e74c3c);
+    border-color: #c0392b;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(192,57,43,.35);
+  }
+  /* after submit — show the correct answer */
+  .tf-btn.show-answer {
+    background: linear-gradient(135deg, #1a7a4a, #25a063);
+    border-color: #1a7a4a;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(26,122,74,.35);
+  }
+
+  /* ── MCQ OPTIONS ── */
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 16px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: transparent;
+    font-family: -apple-system, 'SF Pro Display', 'SF Pro Text', BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+    text-align: right;
+    color: var(--text);
+  }
+  .opt-btn:hover { border-color: var(--green2); background: var(--lime); }
+  .opt-btn.selected { border-color: var(--green); background: var(--lime); color: var(--green); }
+  .opt-btn.selected .opt-label { background: var(--green); border-color: var(--green); color: #fff; }
+  .opt-btn.selected-correct { background: #d4f0e0; border-color: var(--green2); color: var(--green); }
+  .opt-btn.selected-correct .opt-label { background: var(--green2); border-color: var(--green2); color: #fff; }
+  .opt-btn.selected-wrong   { background: var(--red2); border-color: var(--red); color: var(--red); }
+  .opt-btn.selected-wrong .opt-label   { background: var(--red); border-color: var(--red); color: #fff; }
+  .opt-btn.show-answer      { background: #d4f0e0; border-color: var(--green2); color: var(--green); }
+  .opt-btn.show-answer .opt-label      { background: var(--green2); border-color: var(--green2); color: #fff; }
+  .opt-label {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+    transition: all .15s;
+  }
+  /* ── FEEDBACK ── */
+  .feedback {
+    display: none;
+    margin-top: 10px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    align-items: center;
+    gap: 6px;
+  }
+  .feedback.show { display: flex; }
+  .feedback.correct { background: var(--lime); color: var(--green); }
+  .feedback.wrong   { background: var(--red2); color: var(--red); }
+
+  /* ── SUBMIT BTN ── */
+  .submit-wrap {
+    text-align: center;
+    margin-top: 40px;
+  }
+  #submit-btn {
+    background: linear-gradient(135deg, var(--green), var(--green2));
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: 16px 48px;
+    font-family: -apple-system, 'SF Pro Display', 'SF Pro Text', BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+    box-shadow: 0 6px 20px rgba(26,122,74,.3);
+  }
+  #submit-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(26,122,74,.35); }
+
+  /* ── FINAL RESULT ── */
+  #result-box {
+    display: none;
+    background: linear-gradient(135deg, var(--dark), var(--mid));
+    color: #fff;
+    border-radius: 20px;
+    padding: 36px 28px;
+    text-align: center;
+    margin-top: 32px;
+  }
+  #result-box.show { display: block; }
+  #result-box .big-score { font-size: 64px; font-weight: 900; color: #7effc8; line-height: 1; }
+  #result-box .out-of    { font-size: 18px; opacity: .7; margin-bottom: 12px; }
+  #result-box .grade     { font-size: 22px; font-weight: 700; margin-bottom: 24px; }
+  #result-box .breakdown { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
+  .bk-item { background: rgba(255,255,255,.1); border-radius: 12px; padding: 12px 20px; }
+  .bk-item .bk-num { font-size: 26px; font-weight: 900; }
+  .bk-item .bk-lbl { font-size: 12px; opacity: .7; }
+
+  #retry-btn {
+    margin-top: 24px;
+    background: rgba(255,255,255,.15);
+    border: 2px solid rgba(255,255,255,.3);
+    color: #fff;
+    border-radius: 10px;
+    padding: 12px 32px;
+    font-family: -apple-system, 'SF Pro Display', 'SF Pro Text', BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  #retry-btn:hover { background: rgba(255,255,255,.25); }
+
+  /* ── PROGRESS ── */
+  .progress-track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    margin: 0 0 32px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--green2));
+    border-radius: 4px;
+    transition: width .3s;
+    width: 0%;
+  }
+
+  @media(max-width:500px){
+    .q-card{ padding: 16px; }
+    .opt-btn{ font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="bg-canvas"></div>
+
+<header>
+  <div class="header-badge">7RB</div>
+  <h1>اختبار السلامة والصحة المهنية</h1>
+  <p>Made by dev hrb</p>
+  <div class="stats-row">
+    <div class="stat-pill">صح وخطأ <span>50</span></div>
+    <div class="stat-pill">اختيار من متعدد <span>100</span></div>
+    <div class="stat-pill">إجمالي <span>150</span> سؤال</div>
+  </div>
+</header>
+
+<div id="score-bar">الأسئلة المُجاب عنها: <span class="score-num" id="live-score">0</span> / 150</div>
+
+<main>
+  <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+
+  <!-- ══════════════ SECTION 1: TRUE/FALSE ══════════════ -->
+  <div class="section-header">
+    <div class="section-icon icon-tf">✓</div>
+    <div>
+      <h2>صح أم خطأ</h2>
+      <p>اختر الإجابة الصحيحة لكل عبارة</p>
+    </div>
+    <div class="q-count">50 سؤال</div>
+  </div>
+  <div id="tf-section"></div>
+
+  <!-- ══════════════ SECTION 2: MCQ ══════════════ -->
+  <div class="section-header">
+    <div class="section-icon icon-mcq">☰</div>
+    <div>
+      <h2>اختيار من متعدد</h2>
+      <p>اختر الإجابة الصحيحة من بين الخيارات</p>
+    </div>
+    <div class="q-count">100 سؤال</div>
+  </div>
+  <div id="mcq-section"></div>
+
+  <div class="submit-wrap">
+    <button id="submit-btn" onclick="submitAll()">📊 عرض النتيجة النهائية</button>
+  </div>
+
+  <div id="result-box">
+    <div class="big-score" id="final-score"></div>
+    <div class="out-of">من <span id="final-total"></span> درجة</div>
+    <div class="grade" id="final-grade"></div>
+    <div class="breakdown">
+      <div class="bk-item"><div class="bk-num" id="bk-correct"></div><div class="bk-lbl">إجابات صحيحة</div></div>
+      <div class="bk-item"><div class="bk-num" id="bk-wrong"></div><div class="bk-lbl">إجابات خاطئة</div></div>
+      <div class="bk-item"><div class="bk-num" id="bk-skip"></div><div class="bk-lbl">لم تُجب</div></div>
+    </div>
+    <a id="prize-box" href="https://wa.me/201091139568?text=ابعت%20سكرين%20لطنطاوي%20تاخد%20جايزة%20🎁" target="_blank" style="display:none; text-decoration:none;">
+      <div style="
+        margin: 20px auto 0;
+        background: linear-gradient(135deg, #25D366, #128C4A);
+        border-radius: 16px;
+        padding: 18px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        max-width: 340px;
+        box-shadow: 0 6px 24px rgba(37,211,102,.4);
+        cursor: pointer;
+        transition: transform .2s, box-shadow .2s;
+      " onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 10px 30px rgba(37,211,102,.55)'" onmouseout="this.style.transform='';this.style.boxShadow='0 6px 24px rgba(37,211,102,.4)'">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:38px;height:38px;flex-shrink:0">
+          <path d="M35 13A15.6 15.6 0 0 0 24 8.2C15.8 8.2 9.2 14.8 9.2 23a14.1 14.1 0 0 0 2 7.3L9 39l8.9-2.3A14.2 14.2 0 0 0 24 37.8c8.2 0 14.8-6.6 14.8-14.8A14.1 14.1 0 0 0 35 13Z" fill="white"/>
+          <path d="M31.8 27.1c-.45-.22-2.64-1.3-3.05-1.45-.4-.15-.7-.22-1 .22s-1.15 1.45-1.4 1.75c-.26.3-.51.34-.96.11a12.1 12.1 0 0 1-3.57-2.2 13.3 13.3 0 0 1-2.47-3.07c-.26-.45-.03-.7.2-.9.2-.2.45-.51.67-.77.22-.25.3-.45.45-.75.15-.3.07-.56-.03-.78-.1-.22-1-2.41-1.38-3.3-.36-.87-.73-.75-1-.76h-.85c-.3 0-.78.11-1.19.56s-1.56 1.52-1.56 3.71 1.6 4.31 1.83 4.61c.22.3 3.14 4.8 7.62 6.73 1.06.46 1.89.73 2.53.94 1.06.34 2.03.3 2.8.18.85-.14 2.63-1.08 3-2.12.37-1.04.37-1.93.26-2.12-.11-.19-.4-.3-.86-.52Z" fill="#25D366"/>
+        </svg>
+        <div style="text-align:right;">
+          <div style="font-size:15px;font-weight:900;color:#fff;line-height:1.4;">ابعت سكرين لطنطاوي تاخد جايزة 🎁</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.75);margin-top:3px;">اضغط هنا للتواصل على واتس اب</div>
+        </div>
+      </div>
+    </a>
+    <button id="retry-btn" onclick="retryQuiz()">🔄 إعادة الاختبار</button>
+  </div>
+</main>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer>
+  <p class="footer-title">To report any bugs please contact the website developer</p>
+  <div class="contact-row">
+    <a class="contact-card wa-card" href="https://wa.me/201091139568" target="_blank" aria-label="Contact on WhatsApp">
+      <div class="contact-icon-wrap">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M35 13A15.6 15.6 0 0 0 24 8.2C15.8 8.2 9.2 14.8 9.2 23a14.1 14.1 0 0 0 2 7.3L9 39l8.9-2.3A14.2 14.2 0 0 0 24 37.8c8.2 0 14.8-6.6 14.8-14.8A14.1 14.1 0 0 0 35 13Z" fill="white"/>
+          <path d="M31.8 27.1c-.45-.22-2.64-1.3-3.05-1.45-.4-.15-.7-.22-1 .22s-1.15 1.45-1.4 1.75c-.26.3-.51.34-.96.11a12.1 12.1 0 0 1-3.57-2.2 13.3 13.3 0 0 1-2.47-3.07c-.26-.45-.03-.7.2-.9.2-.2.45-.51.67-.77.22-.25.3-.45.45-.75.15-.3.07-.56-.03-.78-.1-.22-1-2.41-1.38-3.3-.36-.87-.73-.75-1-.76h-.85c-.3 0-.78.11-1.19.56s-1.56 1.52-1.56 3.71 1.6 4.31 1.83 4.61c.22.3 3.14 4.8 7.62 6.73 1.06.46 1.89.73 2.53.94 1.06.34 2.03.3 2.8.18.85-.14 2.63-1.08 3-2.12.37-1.04.37-1.93.26-2.12-.11-.19-.4-.3-.86-.52Z" fill="#25D366"/>
+        </svg>
+      </div>
+      <span class="contact-label">WhatsApp</span>
+    </a>
+    <a class="contact-card tg-card" href="https://t.me/HRBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB" target="_blank" aria-label="Contact on Telegram">
+      <div class="contact-icon-wrap">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10.5 23.2s10.7-4.4 14.4-5.97c1.42-.61 6.25-2.6 6.25-2.6s2.24-.87 2.05 1.24c-.06.87-.56 3.9-1.05 7.18-.75 4.65-1.56 9.74-1.56 9.74s-.12 1.42-1.18 1.48c-1.06.06-2.75-1.05-3.06-1.3-.25-.2-4.75-3.04-6.37-4.43-.44-.37-.93-1.12.06-2 2.18-2 4.8-4.49 6.37-6.06.75-.75 1.5-2.5-1.62-.37-4.38 2.98-8.7 5.85-8.7 5.85s-.99.63-2.85.06c-1.86-.56-4.02-1.3-4.02-1.3Z" fill="white"/>
+        </svg>
+      </div>
+      <span class="contact-label">Telegram</span>
+    </a>
+  </div>
+</footer>
+
+<style>
+footer {
+  background: var(--dark);
+  color: #fff;
+  text-align: center;
+  padding: 36px 16px 44px;
+}
+.footer-title {
+  font-size: 13px;
+  opacity: .5;
+  margin-bottom: 28px;
+  font-weight: 500;
+  letter-spacing: .3px;
+}
+.contact-row {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.contact-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: #fff;
+  padding: 20px 28px;
+  border-radius: 18px;
+  border: 1.5px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.05);
+  width: 130px;
+  transition: transform .2s, background .2s, border-color .2s;
+}
+.contact-card:hover { transform: translateY(-4px); }
+.wa-card:hover  { background: rgba(37,211,102,.15); border-color: #25D366; }
+.tg-card:hover  { background: rgba(34,158,217,.15); border-color: #229ED9; }
+.contact-icon-wrap {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wa-card .contact-icon-wrap { background: #25D366; }
+.tg-card .contact-icon-wrap { background: #229ED9; }
+.contact-icon-wrap svg { width: 34px; height: 34px; }
+.contact-label {
+  font-size: 13px;
+  font-weight: 700;
+  opacity: .85;
+  letter-spacing: .5px;
+}
+</style>
+
+<script>
+const tfData = [
+{q:"السلامة والصحة المهنية تهدف إلى حماية العاملين من مخاطر العمل.", a:true},
+  {q:"بيئة العمل الآمنة تساهم في تحسين الأداء والإنتاجية.", a:true},
+  {q:"الصحة المهنية تركز فقط على علاج الإصابات بعد وقوعها.", a:false},
+  {q:"الوقاية من المخاطر تعد من أهم أهداف السلامة المهنية.", a:true},
+  {q:"الحوادث المهنية تؤثر على العامل والمؤسسة معًا.", a:true},
+  {q:"تقييم المخاطر يساعد على اختيار وسائل التحكم المناسبة.", a:true},
+  {q:"معدات الوقاية الشخصية تعتبر خط الدفاع الأخير ضد الخطر.", a:true},
+  {q:"تجاهل إجراءات السلامة قد يؤدي إلى وقوع الحوادث.", a:true},
+  {q:"التدريب على السلامة يزيد من وعي العاملين بالمخاطر.", a:true},
+  {q:"جميع المخاطر في بيئة العمل تكون مرئية وواضحة.", a:false},
+  {q:"الأمراض المهنية قد تنتج عن التعرض المستمر لعوامل ضارة.", a:true},
+  {q:"السلامة المهنية مسؤولية الإدارة فقط.", a:false},
+  {q:"التفتيش الدوري يساعد في اكتشاف الظروف غير الآمنة.", a:true},
+  {q:"من أهداف السلامة حماية الممتلكات والمنشآت.", a:true},
+  {q:"الثقافة الإيجابية للسلامة تقلل من الحوادث.", a:true},
+  {q:"الإبلاغ عن المخاطر يساهم في منع وقوع الحوادث.", a:true},
+  {q:"المخاطر الكيميائية قد تؤثر على صحة العامل.", a:true},
+  {q:"ترتيب مكان العمل لا علاقة له بالسلامة.", a:false},
+  {q:"من واجبات العامل الالتزام بالتعليمات الوقائية.", a:true},
+  {q:"التوعية المستمرة عنصر مهم في برامج السلامة.", a:true},
+  {q:"يمكن أن تنتج الحوادث عن سلوك غير آمن.", a:true},
+  {q:"الصحة المهنية تهتم بالحفاظ على الصحة البدنية والنفسية.", a:true},
+  {q:"استخدام المعدات بطريقة صحيحة يقلل المخاطر.", a:true},
+  {q:"لا توجد حاجة لتحديث تعليمات السلامة.", a:false},
+  {q:"المخاطر البيولوجية قد تسبب أمراضًا للعاملين.", a:true},
+  {q:"الإخلاء من عناصر الاستعداد للطوارئ.", a:true},
+  {q:"الوقاية أقل أهمية من العلاج.", a:false},
+  {q:"وجود خطة للطوارئ يساعد على تقليل الخسائر.", a:true},
+  {q:"السلامة المهنية تساهم في استمرارية العمل.", a:true},
+  {q:"عدم استخدام معدات الوقاية يزيد من احتمالية الإصابة.", a:true},
+  {q:"المخاطر قد تنشأ من الإنسان أو المعدات أو البيئة.", a:true},
+  {q:"التدريب لا يؤثر على مستوى السلامة.", a:false},
+  {q:"الإدارة والعامل يشتركان في تحقيق السلامة.", a:true},
+  {q:"التهوية الجيدة تساعد في تحسين بيئة العمل.", a:true},
+  {q:"الحوادث المهنية قد تسبب خسائر مادية.", a:true},
+  {q:"الرقابة المستمرة تدعم تطبيق إجراءات السلامة.", a:true},
+  {q:"الفحص الطبي قد يساعد في اكتشاف الأمراض المهنية.", a:true},
+  {q:"المخاطر الفيزيائية قد تؤثر على العامل أثناء العمل.", a:true},
+  {q:"السلامة المهنية تهدف إلى تقليل الحوادث والإصابات.", a:true},
+  {q:"يمكن تجاهل الحوادث البسيطة وعدم الإبلاغ عنها.", a:false},
+  {q:"تقييم المخاطر عملية مستمرة.", a:true},
+  {q:"بيئة العمل المنظمة أكثر أمانًا.", a:true},
+  {q:"الالتزام بالتعليمات الوقائية يقلل الخسائر.", a:true},
+  {q:"الصحة المهنية جزء أساسي من نجاح المؤسسة.", a:true},
+  {q:"السلوك الآمن يساهم في تقليل الإصابات.", a:true},
+  {q:"جميع المخاطر يمكن التخلص منها بشكل كامل.", a:false},
+  {q:"معرفة مخارج الطوارئ أمر ضروري.", a:true},
+  {q:"الحوادث المهنية تؤثر على الإنتاجية.", a:true},
+  {q:"التوعية بالسلامة مطلوبة لجميع العاملين.", a:true},
+  {q:"السلامة والصحة المهنية عنصر أساسي في أي منظمة.", a:true},
+];
+
+const mcqData = [
+  {q:"الهدف الأساسي من السلامة المهنية هو:",opts:["زيادة الإنتاج فقط","حماية العاملين","زيادة ساعات العمل","تقليل عدد العاملين"],a:1},
+  {q:"الصحة المهنية تهتم بـ:",opts:["صحة العامل","الآلات فقط","المباني فقط","المنتجات فقط"],a:0},
+  {q:"من أهداف السلامة المهنية:",opts:["منع الحوادث","زيادة المخاطر","إهمال التدريب","تجاهل القوانين"],a:0},
+  {q:"الوقاية تعني:",opts:["معالجة المشكلة بعد وقوعها","منع الخطر قبل حدوثه","تجاهل الخطر","تأجيل الحل"],a:1},
+  {q:"بيئة العمل الآمنة تؤدي إلى:",opts:["انخفاض الكفاءة","زيادة الحوادث","تحسين الأداء","زيادة الأخطاء"],a:2},
+  {q:"الحوادث المهنية تؤثر على:",opts:["العامل فقط","المؤسسة فقط","العامل والمؤسسة","لا أحد"],a:2},
+  {q:"من فوائد السلامة المهنية:",opts:["تقليل الإصابات","زيادة الخسائر","تعطيل العمل","زيادة الأخطاء"],a:0},
+  {q:"الثقافة الإيجابية للسلامة تؤدي إلى:",opts:["تقليل الحوادث","زيادة المخاطر","إهمال التعليمات","ضعف الأداء"],a:0},
+  {q:"المقصود بالخطر:",opts:["شيء قد يسبب ضررًا","إجراء وقائي","وسيلة حماية","تدريب"],a:0},
+  {q:"تقييم المخاطر يهدف إلى:",opts:["تحديد مستوى الخطر","زيادة الخطر","تجاهل الخطر","إخفاء الخطر"],a:0},
+  {q:"السلامة المهنية تساعد على:",opts:["استمرارية العمل","زيادة الحوادث","تعطيل الإنتاج","تقليل الجودة"],a:0},
+  {q:"الصحة المهنية تهدف إلى:",opts:["منع الأمراض المهنية","زيادة التعرض للمخاطر","إلغاء الرقابة","تقليل التدريب"],a:0},
+  {q:"من عناصر برنامج السلامة:",opts:["التدريب","التوعية","الرقابة","جميع ما سبق"],a:3},
+  {q:"التفتيش الدوري يهدف إلى:",opts:["اكتشاف المخاطر","زيادة النفقات","تعطيل العمل","إلغاء التعليمات"],a:0},
+  {q:"من فوائد التدريب:",opts:["رفع الوعي","زيادة الإصابات","ضعف الأداء","إهمال السلامة"],a:0},
+  {q:"المسؤولية عن السلامة تقع على:",opts:["الإدارة فقط","العامل فقط","الجميع","الزوار فقط"],a:2},
+  {q:"السلوك الآمن يؤدي إلى:",opts:["تقليل الحوادث","زيادة الحوادث","زيادة الخسائر","ضعف الإنتاج"],a:0},
+  {q:"الهدف من التوعية:",opts:["نشر ثقافة السلامة","زيادة المخاطر","تعطيل العمل","تقليل المعرفة"],a:0},
+  {q:"الخطر غير المسيطر عليه قد يؤدي إلى:",opts:["حادث","راحة","تدريب","تحسين الأداء"],a:0},
+  {q:"من نتائج تطبيق السلامة:",opts:["حماية العامل","زيادة الإصابات","إهمال الوقاية","انخفاض الكفاءة"],a:0},
+  {q:"الصحة المهنية ترتبط بـ:",opts:["صحة العامل","التسويق","المبيعات","الإدارة المالية"],a:0},
+  {q:"الوقاية تعتبر:",opts:["أسلوبًا أساسيًا","أمرًا ثانويًا","غير ضرورية","غير فعالة"],a:0},
+  {q:"المخاطر المهنية تؤثر على:",opts:["الصحة","الأداء","الإنتاجية","جميع ما سبق"],a:3},
+  {q:"من أهم عناصر السلامة:",opts:["الالتزام","الإهمال","التجاهل","العشوائية"],a:0},
+  {q:"الهدف النهائي للسلامة:",opts:["بيئة عمل آمنة","زيادة المخاطر","تقليل التدريب","إلغاء الرقابة"],a:0},
+  {q:"المخاطر الفيزيائية تشمل:",opts:["الضوضاء","البكتيريا","الفيروسات","الفطريات"],a:0},
+  {q:"المخاطر الكيميائية تنتج عن:",opts:["المواد الكيميائية","الإضاءة","التهوية","التدريب"],a:0},
+  {q:"المخاطر البيولوجية ترتبط بـ:",opts:["الكائنات الدقيقة","الآلات","المباني","الكهرباء"],a:0},
+  {q:"من أمثلة المخاطر المهنية:",opts:["الفيزيائية","الكيميائية","البيولوجية","جميع ما سبق"],a:3},
+  {q:"المخاطر قد تنشأ من:",opts:["الإنسان","المعدات","البيئة","جميع ما سبق"],a:3},
+  {q:"الضوضاء تصنف ضمن:",opts:["المخاطر الفيزيائية","الكيميائية","البيولوجية","الإدارية"],a:0},
+  {q:"المادة الضارة تدخل ضمن:",opts:["الخطر الكيميائي","الخطر البيولوجي","الخطر الإداري","الخطر التنظيمي"],a:0},
+  {q:"الكائنات الدقيقة قد تسبب:",opts:["أمراضًا مهنية","زيادة الإنتاج","تحسين الأداء","تقليل المخاطر"],a:0},
+  {q:"التعرض للمخاطر قد يؤدي إلى:",opts:["إصابة","مرض","حادث","جميع ما سبق"],a:3},
+  {q:"تحديد المخاطر يتم قبل:",opts:["السيطرة عليها","تجاهلها","إلغائها","نسيانها"],a:0},
+  {q:"معدات الوقاية الشخصية تستخدم من أجل:",opts:["الحماية","الزينة","التخزين","النقل"],a:0},
+  {q:"من أمثلة معدات الوقاية:",opts:["الخوذة","المكتب","الحائط","المصعد"],a:0},
+  {q:"الهدف من استخدام معدات الوقاية:",opts:["تقليل الإصابة","زيادة الإنتاج فقط","تقليل العمالة","زيادة ساعات العمل"],a:0},
+  {q:"يجب استخدام معدات الوقاية:",opts:["عند التعرض للمخاطر","في المنزل فقط","أثناء الراحة","عند انتهاء العمل"],a:0},
+  {q:"معدات الوقاية تساعد على:",opts:["تقليل شدة الإصابات","زيادة المخاطر","تعطيل العمل","إلغاء التدريب"],a:0},
+  {q:"من واجبات العامل:",opts:["الالتزام بالتعليمات","تجاهل القواعد","إخفاء المخاطر","تعطيل العمل"],a:0},
+  {q:"عند اكتشاف خطر يجب:",opts:["الإبلاغ عنه","تجاهله","إخفاؤه","تركه"],a:0},
+  {q:"العامل الآمن هو الذي:",opts:["يلتزم بالإجراءات","يخالف التعليمات","يهمل الوقاية","يتجاهل المخاطر"],a:0},
+  {q:"من مسؤوليات العامل:",opts:["استخدام وسائل الحماية","إزالة القوانين","إلغاء الرقابة","تجاهل التدريب"],a:0},
+  {q:"السلوك غير الآمن يؤدي إلى:",opts:["زيادة الحوادث","زيادة الأمان","تحسين الصحة","تقليل الخطر"],a:0},
+  {q:"من مسؤوليات الإدارة:",opts:["توفير بيئة آمنة","تجاهل الحوادث","منع التدريب","إهمال التفتيش"],a:0},
+  {q:"الإدارة مسؤولة عن:",opts:["التدريب والتوعية","زيادة المخاطر","تعطيل الإنتاج","تجاهل العاملين"],a:0},
+  {q:"من واجبات الإدارة:",opts:["توفير وسائل الحماية","إلغاء التعليمات","إخفاء المخاطر","منع الرقابة"],a:0},
+  {q:"الإدارة الفعالة للسلامة تعتمد على:",opts:["التخطيط والمتابعة","الإهمال","التجاهل","العشوائية"],a:0},
+  {q:"توفير برامج السلامة من مسؤولية:",opts:["الإدارة","الزوار","العملاء","الموردين"],a:0},
+  {q:"الغرض من خطة الطوارئ:",opts:["الاستعداد للحوادث","زيادة العمل","تقليل العمالة","تعطيل المنشأة"],a:0},
+  {q:"الإخلاء يستخدم في:",opts:["حالات الطوارئ","العمل اليومي","التدريب النظري فقط","الاجتماعات"],a:0},
+  {q:"معرفة مخارج الطوارئ:",opts:["أمر ضروري","غير مهم","اختياري","غير مطلوب"],a:0},
+  {q:"من عناصر الطوارئ:",opts:["خطة الإخلاء","تجاهل الحوادث","إلغاء التعليمات","إخفاء المخاطر"],a:0},
+  {q:"الهدف من التدريب على الإخلاء:",opts:["رفع الجاهزية","زيادة التوتر","تقليل المعرفة","تعطيل العمل"],a:0},
+  {q:"عند الطوارئ يجب:",opts:["اتباع التعليمات","التصرف العشوائي","الجري دون تنظيم","تجاهل المسؤولين"],a:0},
+  {q:"التفتيش الدوري يساهم في:",opts:["اكتشاف المخاطر","زيادة الإصابات","إلغاء الوقاية","إهمال السلامة"],a:0},
+  {q:"الرقابة المستمرة تساعد في:",opts:["تحسين السلامة","زيادة الخطر","تقليل الوعي","تعطيل العمل"],a:0},
+  {q:"الهدف من التفتيش:",opts:["التأكد من الالتزام","زيادة العقوبات فقط","إلغاء العمل","تقليل الإنتاج"],a:0},
+  {q:"نتائج التفتيش تساعد في:",opts:["تحسين بيئة العمل","زيادة الحوادث","تجاهل المخاطر","تقليل التدريب"],a:0},
+  {q:"التفتيش يعتبر:",opts:["إجراء وقائيًا","إجراءً ضارًا","أمرًا ثانويًا","غير ضروري"],a:0},
+  {q:"الإبلاغ عن الحوادث يساعد في:",opts:["منع تكرارها","زيادتها","إخفائها","تجاهلها"],a:0},
+  {q:"يجب الإبلاغ عن:",opts:["جميع الحوادث","الحوادث الكبيرة فقط","الحوادث القديمة فقط","لا شيء"],a:0},
+  {q:"التحقيق في الحوادث يهدف إلى:",opts:["معرفة الأسباب","زيادة العقوبات","إلغاء الوقاية","تجاهل المشكلة"],a:0},
+  {q:"تحليل الحوادث يساعد على:",opts:["منع تكرارها","زيادة الخطر","تقليل الرقابة","تعطيل العمل"],a:0},
+  {q:"من فوائد الإبلاغ:",opts:["تحسين السلامة","زيادة الإصابات","تقليل الوعي","زيادة المخاطر"],a:0},
+  {q:"السيطرة على المخاطر تعني:",opts:["تقليل آثارها","زيادتها","تجاهلها","إخفاءها"],a:0},
+  {q:"الهدف من التحكم بالمخاطر:",opts:["حماية العاملين","زيادة الخسائر","تعطيل العمل","تقليل الإنتاج"],a:0},
+  {q:"تقييم المخاطر يساعد في:",opts:["تحديد الأولويات","زيادة التعرض","إلغاء التدريب","منع الرقابة"],a:0},
+  {q:"المخاطر العالية تتطلب:",opts:["اهتمامًا أكبر","تجاهلًا أكبر","وقتًا أقل","متابعة أقل"],a:0},
+  {q:"الوقاية من المخاطر تحقق:",opts:["بيئة أكثر أمانًا","زيادة الإصابات","تقليل الجودة","تعطيل الإنتاج"],a:0},
+  {q:"ترتيب مكان العمل يساعد في:",opts:["تقليل الحوادث","زيادة الفوضى","زيادة الخطر","تعطيل العمل"],a:0},
+  {q:"بيئة العمل المنظمة تؤدي إلى:",opts:["زيادة الأمان","زيادة الحوادث","ضعف الأداء","زيادة الأخطاء"],a:0},
+  {q:"النظافة الجيدة في مكان العمل:",opts:["تدعم السلامة","تزيد المخاطر","تقلل الكفاءة","تمنع الإنتاج"],a:0},
+  {q:"التهوية الجيدة تساعد على:",opts:["تحسين بيئة العمل","زيادة المخاطر","تقليل الراحة","زيادة الحوادث"],a:0},
+  {q:"من عناصر ثقافة السلامة:",opts:["الالتزام","الإهمال","اللامبالاة","التجاهل"],a:0},
+  {q:"نشر الوعي يؤدي إلى:",opts:["تحسين السلامة","زيادة الخطر","زيادة الإصابات","تقليل الرقابة"],a:0},
+  {q:"التعاون بين العاملين يساهم في:",opts:["تعزيز السلامة","زيادة الحوادث","تعطيل العمل","إلغاء التعليمات"],a:0},
+  {q:"التدريب المستمر يؤدي إلى:",opts:["رفع الكفاءة","زيادة الأخطاء","تقليل المعرفة","زيادة الإصابات"],a:0},
+  {q:"السلامة المهنية تساعد في:",opts:["رفع الإنتاجية","تقليل الجودة","زيادة الخسائر","تعطيل العمل"],a:0},
+  {q:"الأمراض المهنية تنتج غالبًا عن:",opts:["التعرض لعوامل ضارة","الراحة","التدريب","التنظيم"],a:0},
+  {q:"الصحة المهنية تهدف إلى:",opts:["المحافظة على صحة العامل","زيادة الجهد الضار","تجاهل الوقاية","إلغاء الفحص"],a:0},
+  {q:"الفحص الطبي يساعد في:",opts:["الكشف المبكر عن المشكلات","زيادة المخاطر","تقليل الوعي","تعطيل العمل"],a:0},
+  {q:"العامل السليم صحيًا يكون:",opts:["أكثر قدرة على العمل","أقل كفاءة","أكثر تعرضًا للحوادث","أقل إنتاجًا"],a:0},
+  {q:"من نتائج تطبيق الصحة المهنية:",opts:["تحسين صحة العاملين","زيادة الأمراض","زيادة الإصابات","تقليل الكفاءة"],a:0},
+  {q:"الهدف من التوعية الصحية:",opts:["الوقاية من الأمراض","زيادة المخاطر","تعطيل العمل","تقليل المعرفة"],a:0},
+  {q:"السلامة والصحة المهنية تسهم في:",opts:["استقرار العمل","زيادة الفوضى","تقليل الالتزام","تعطيل المنشأة"],a:0},
+  {q:"من فوائد برامج السلامة:",opts:["خفض الخسائر","زيادة الإصابات","تقليل الأمان","زيادة الحوادث"],a:0},
+  {q:"المؤسسة التي تطبق السلامة تحقق:",opts:["أداء أفضل","خسائر أكبر","مخاطر أعلى","مشاكل أكثر"],a:0},
+  {q:"التخطيط للسلامة يساعد في:",opts:["منع الحوادث","زيادتها","تجاهلها","إخفائها"],a:0},
+  {q:"الوقاية تعتبر:",opts:["استثمارًا مهمًا","عبئًا غير ضروري","أمرًا ثانويًا","إجراءً مؤقتًا"],a:0},
+  {q:"السلوك الآمن يؤدي إلى:",opts:["تقليل الإصابات","زيادة الحوادث","زيادة الأمراض","تعطيل العمل"],a:0},
+  {q:"السلامة المهنية تهدف إلى:",opts:["حماية الإنسان ومكان العمل","حماية الآلات فقط","حماية المباني فقط","زيادة الإنتاج فقط"],a:0},
+  {q:"الخطر هو:",opts:["مصدر محتمل للضرر","وسيلة حماية","خطة عمل","إجراء إداري"],a:0},
+  {q:"الحادث هو:",opts:["نتيجة التعرض للخطر","وسيلة وقاية","إجراء تنظيمي","برنامج تدريب"],a:0},
+  {q:"أفضل وسيلة للحد من الحوادث:",opts:["الالتزام بالإجراءات","تجاهل التعليمات","تقليل التدريب","إلغاء الرقابة"],a:0},
+  {q:"النجاح في السلامة يعتمد على:",opts:["مشاركة الجميع","الإدارة فقط","العامل فقط","المشرف فقط"],a:0},
+  {q:"من أهم مبادئ السلامة:",opts:["الوقاية قبل العلاج","العلاج فقط","العقاب فقط","التجاهل"],a:0},
+  {q:"بيئة العمل الآمنة تحقق:",opts:["الراحة والكفاءة","الفوضى","الخسائر","الأخطاء"],a:0},
+  {q:"الغاية النهائية من السلامة والصحة المهنية:",opts:["حماية الإنسان واستمرارية العمل","زيادة التكاليف","تقليل الرقابة","زيادة المخاطر"],a:0},
+];
+
+// ─────────────────────────────────────────────
+// STATE  (selections stored as index: true/false/0-3)
+// ─────────────────────────────────────────────
+const tfSelections  = {}; // i -> true|false
+const mcqSelections = {}; // i -> 0|1|2|3
+let answered = 0;
+const total = tfData.length + mcqData.length;
+
+// ─────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────
+function renderTF(){
+  const wrap = document.getElementById('tf-section');
+  tfData.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'q-card';
+    div.id = `tf-${i}`;
+    div.innerHTML = `
+      <div class="q-header">
+        <div class="q-num">${i+1}</div>
+        <div class="q-text">${item.q}</div>
+      </div>
+      <div class="tf-row">
+        <button class="tf-btn tf-btn-true"  id="tf-${i}-true"  onclick="answerTF(${i}, true)">
+          <svg viewBox="0 0 20 20" fill="none" style="width:18px;height:18px;flex-shrink:0"><circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M6 10l3 3 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          صح
+        </button>
+        <button class="tf-btn tf-btn-false" id="tf-${i}-false" onclick="answerTF(${i}, false)">
+          <svg viewBox="0 0 20 20" fill="none" style="width:18px;height:18px;flex-shrink:0"><circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M7 7l6 6M13 7l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          خطأ
+        </button>
+      </div>
+      <div class="feedback" id="fb-tf-${i}"></div>
+    `;
+    wrap.appendChild(div);
+  });
+}
+
+function renderMCQ(){
+  const wrap = document.getElementById('mcq-section');
+  const labels = ['أ','ب','ج','د'];
+  mcqData.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'q-card';
+    div.id = `mcq-${i}`;
+    const opts = item.opts.map((o,j) => `
+      <button class="opt-btn" id="mcq-${i}-${j}" onclick="answerMCQ(${i},${j})">
+        <span class="opt-label">${labels[j]}</span>${o}
+      </button>`).join('');
+    div.innerHTML = `
+      <div class="q-header">
+        <div class="q-num">${tfData.length + i + 1}</div>
+        <div class="q-text">${item.q}</div>
+      </div>
+      <div class="options">${opts}</div>
+      <div class="feedback" id="fb-mcq-${i}"></div>
+    `;
+    wrap.appendChild(div);
+  });
+}
+
+// ─────────────────────────────────────────────
+// ANSWER HANDLERS  (just highlight selection, no reveal)
+// ─────────────────────────────────────────────
+function answerTF(i, val){
+  tfSelections[i] = val;
+  // reset both buttons
+  document.getElementById(`tf-${i}-true`).className  = 'tf-btn tf-btn-true';
+  document.getElementById(`tf-${i}-false`).className = 'tf-btn tf-btn-false';
+  document.getElementById(`tf-${i}-${val}`).classList.add('selected');
+  // mark card as answered (light border)
+  const card = document.getElementById(`tf-${i}`);
+  card.classList.add('answered');
+  updateProgress();
+}
+
+function answerMCQ(i, val){
+  mcqSelections[i] = val;
+  // reset all options
+  mcqData[i].opts.forEach((_,j) => {
+    const b = document.getElementById(`mcq-${i}-${j}`);
+    b.className = 'opt-btn';
+    b.querySelector('.opt-label').style.cssText = '';
+  });
+  // highlight selected
+  document.getElementById(`mcq-${i}-${val}`).classList.add('selected');
+  const card = document.getElementById(`mcq-${i}`);
+  card.classList.add('answered');
+  updateProgress();
+}
+
+// ─────────────────────────────────────────────
+// PROGRESS (counts answered, no score yet)
+// ─────────────────────────────────────────────
+function updateProgress(){
+  answered = Object.keys(tfSelections).length + Object.keys(mcqSelections).length;
+  document.getElementById('prog').style.width = (answered/total*100) + '%';
+  document.getElementById('live-score').textContent = answered;
+  const bar = document.getElementById('score-bar');
+  if(answered > 0) bar.classList.add('visible'); else bar.classList.remove('visible');
+}
+
+// ─────────────────────────────────────────────
+// SUBMIT  — reveal correct/wrong for ALL answered
+// ─────────────────────────────────────────────
+function submitAll(){
+  let correct=0, wrong=0, skip=0;
+  const labels = ['أ','ب','ج','د'];
+
+  // — TF reveal —
+  tfData.forEach((item, i) => {
+    const card = document.getElementById(`tf-${i}`);
+    const fb   = document.getElementById(`fb-tf-${i}`);
+    if(!(i in tfSelections)){ skip++; return; }
+    const sel = tfSelections[i];
+    const ok  = sel === item.a;
+    if(ok) correct++; else wrong++;
+
+    // reset button classes then apply result
+    document.getElementById(`tf-${i}-true`).className  = 'tf-btn tf-btn-true';
+    document.getElementById(`tf-${i}-false`).className = 'tf-btn tf-btn-false';
+    document.getElementById(`tf-${i}-${sel}`).classList.add(ok ? 'selected-correct' : 'selected-wrong');
+    if(!ok) document.getElementById(`tf-${i}-${item.a}`).classList.add('show-answer');
+
+    card.classList.remove('answered');
+    card.classList.add(ok ? 'correct' : 'wrong');
+    fb.className = 'feedback show ' + (ok ? 'correct' : 'wrong');
+    fb.textContent = ok ? '✔ إجابة صحيحة!' : '✘ الإجابة الصحيحة: ' + (item.a ? 'صح' : 'خطأ');
+  });
+
+  // — MCQ reveal —
+  mcqData.forEach((item, i) => {
+    const card = document.getElementById(`mcq-${i}`);
+    const fb   = document.getElementById(`fb-mcq-${i}`);
+    if(!(i in mcqSelections)){ skip++; return; }
+    const sel = mcqSelections[i];
+    const ok  = sel === item.a;
+    if(ok) correct++; else wrong++;
+
+    item.opts.forEach((_,j) => {
+      const b = document.getElementById(`mcq-${i}-${j}`);
+      b.className = 'opt-btn';
+      if(j === sel) b.classList.add(ok ? 'selected-correct' : 'selected-wrong');
+      if(!ok && j === item.a) b.classList.add('show-answer');
+    });
+
+    card.classList.remove('answered');
+    card.classList.add(ok ? 'correct' : 'wrong');
+    fb.className = 'feedback show ' + (ok ? 'correct' : 'wrong');
+    fb.textContent = ok ? '✔ إجابة صحيحة!' : `✘ الإجابة الصحيحة: ${labels[item.a]}) ${item.opts[item.a]}`;
+  });
+
+  // buttons stay enabled so user can see results
+
+  // update score bar to show real score
+  document.getElementById('live-score').textContent = correct;
+
+  // show result box
+  document.getElementById('final-score').textContent = correct;
+  document.getElementById('final-total').textContent = total;
+  document.getElementById('bk-correct').textContent = correct;
+  document.getElementById('bk-wrong').textContent = wrong;
+  document.getElementById('bk-skip').textContent = skip;
+  const pct = Math.round(correct/total*100);
+  let grade, gradeColor;
+  if(pct >= 90){
+    grade = 'ماشاء عليك توب التوب 🏆🔥';
+    gradeColor = '#7effc8';
+  } else if(pct >= 75){
+    grade = 'جيد جدا ماشاءالله بس شد حيلك شوي و هتكون توب 🌟';
+    gradeColor = '#ffe97a';
+  } else if(pct >= 60){
+    grade = 'جيد بس في احسن من كدا شد حيلك شوي 👍';
+    gradeColor = '#ffe97a';
+  } else if(pct >= 50){
+    grade = 'مقبول بالمستوى دا مش هتكمل تالتة 😬';
+    gradeColor = '#ffb347';
+  } else {
+    grade = 'فاشل جدا جدا جدا 💀';
+    gradeColor = '#ff6b6b';
+  }
+  const gradeEl = document.getElementById('final-grade');
+  gradeEl.textContent = `${pct}% — ${grade}`;
+  gradeEl.style.color = gradeColor;
+
+  // show WhatsApp prize box only for 90%+
+  const prizeBox = document.getElementById('prize-box');
+  if(pct >= 90){
+    prizeBox.style.display = 'block';
+  } else {
+    prizeBox.style.display = 'none';
+  }
+  const box = document.getElementById('result-box');
+  box.classList.add('show');
+  box.scrollIntoView({behavior:'smooth'});
+}
+
+function retryQuiz(){
+  location.reload();
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+
+renderTF();
+renderMCQ();
+
+// ── BACKGROUND FLOATING ICONS ──
+(function(){
+  const icons = [
+    // Red crescent
+    `<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M30 8C18 8 8 18 8 30s10 22 22 22c4 0 8-1 11.4-3A18 18 0 0 1 22 30a18 18 0 0 1 10-16A22 22 0 0 0 30 8Z" fill="#c0392b"/>
+    </svg>`,
+    // Hard hat
+    `<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="36" width="40" height="7" rx="3" fill="#e8a020"/>
+      <path d="M15 36C15 22 20 14 30 12c10 2 15 10 15 24H15Z" fill="#e8a020"/>
+      <rect x="24" y="8" width="12" height="6" rx="3" fill="#c87010"/>
+    </svg>`,
+    // Medical cross
+    `<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="22" y="8"  width="16" height="44" rx="5" fill="#1a7a4a"/>
+      <rect x="8"  y="22" width="44" height="16" rx="5" fill="#1a7a4a"/>
+    </svg>`,
+    // Shield checkmark
+    `<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M30 6L10 14v16c0 13 8.7 21.5 20 24 11.3-2.5 20-11 20-24V14L30 6Z" fill="#25a063"/>
+      <path d="M20 30l7 7 13-13" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+    // Warning triangle
+    `<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M30 8L4 52h52L30 8Z" fill="#e8a020"/>
+      <rect x="27" y="24" width="6" height="14" rx="3" fill="white"/>
+      <circle cx="30" cy="44" r="3" fill="white"/>
+    </svg>`,
+    // Stethoscope
+    `<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="40" cy="42" r="8" fill="none" stroke="#1a7a4a" stroke-width="3.5"/>
+      <circle cx="40" cy="42" r="3" fill="#1a7a4a"/>
+      <path d="M16 10h8v18a12 12 0 0 0 12 12" fill="none" stroke="#1a7a4a" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="16" cy="10" r="4" fill="#1a7a4a"/>
+      <circle cx="24" cy="10" r="4" fill="#1a7a4a"/>
+    </svg>`,
+    // First aid box
+    `<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="8" y="16" width="44" height="32" rx="6" fill="#c0392b"/>
+      <rect x="26" y="24" width="8" height="16" rx="2" fill="white"/>
+      <rect x="20" y="30" width="20" height="8" rx="2" fill="white"/>
+    </svg>`,
+    // Fire extinguisher
+    `<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="22" y="22" width="18" height="30" rx="9" fill="#c0392b"/>
+      <rect x="26" y="14" width="10" height="10" rx="3" fill="#888"/>
+      <path d="M36 16 Q48 10 46 20" stroke="#888" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <rect x="28" y="34" width="6" height="3" rx="1.5" fill="white"/>
+    </svg>`,
+    // Eye protection goggles
+    `<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="6" y="20" width="20" height="18" rx="6" fill="none" stroke="#1a7a4a" stroke-width="3"/>
+      <rect x="34" y="20" width="20" height="18" rx="6" fill="none" stroke="#1a7a4a" stroke-width="3"/>
+      <path d="M26 29h8" stroke="#1a7a4a" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="16" cy="29" r="4" fill="#25a063" opacity=".5"/>
+      <circle cx="44" cy="29" r="4" fill="#25a063" opacity=".5"/>
+    </svg>`,
+    // Pulse / heartbeat
+    `<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M6 30h10l6-14 8 28 6-18 4 10h14" stroke="#c0392b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>`,
+  ];
+
+  const canvas = document.getElementById('bg-canvas');
+  const count  = 22; // total floating icons at once
+
+  function spawnIcon() {
+    const idx  = Math.floor(Math.random() * icons.length);
+    const size = 28 + Math.random() * 36;          // 28–64 px
+    const x    = Math.random() * 100;              // % across
+    const dur  = 14 + Math.random() * 18;          // 14–32 s
+    const delay= -(Math.random() * dur);            // stagger start
+
+    const el = document.createElement('div');
+    el.className = 'float-icon';
+    el.style.cssText = `
+      left: ${x}%;
+      bottom: -80px;
+      width: ${size}px;
+      height: ${size}px;
+      animation-duration: ${dur}s;
+      animation-delay: ${delay}s;
+    `;
+    el.innerHTML = icons[idx];
+    canvas.appendChild(el);
+  }
+
+  for(let i = 0; i < count; i++) spawnIcon();
+})();
+
+</script>
+</body>
+</html>
